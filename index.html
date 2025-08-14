@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 K@MPoi - Nota Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f4f8;
+        }
+        h1, h2, h3, h4, .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+        .tab-btn.active {
+            color: #1d4ed8; /* blue-700 */
+            border-bottom-color: #1d4ed8; /* blue-700 */
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        .sub-nav-btn {
+            padding: 8px 16px;
+            border-radius: 9999px; /* rounded-full */
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background-color: #f3f4f6; /* gray-100 */
+            color: #4b5563; /* gray-600 */
+        }
+        .sub-nav-btn.active {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+        }
+        .sub-content {
+            display: none;
+        }
+        .sub-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 250px;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+            border-radius: 1rem;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .flip-card-front {
+            color: white;
+        }
+        .flip-card-back {
+            background-color: #ffffff;
+            color: black;
+            transform: rotateY(180deg);
+        }
+        details {
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+        summary {
+            cursor: pointer;
+            padding: 1rem;
+            font-weight: 600;
+            background-color: #f9fafb;
+            transition: background-color 0.2s ease;
+        }
+        summary:hover {
+            background-color: #f3f4f6;
+        }
+        details[open] summary {
+            background-color: #eef2ff;
+            color: #4338ca;
+        }
+        .details-content {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        summary::marker {
+            content: '▶ ';
+            color: #6b7280;
+        }
+        details[open] summary::marker {
+            content: '▼ ';
+        }
+        /* Interactive Exercise Styles */
+        .interactive-input, .interactive-textarea {
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            margin: 0 0.25rem;
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #1e40af;
+            transition: border-color 0.3s;
+            width: 95%;
+        }
+        .interactive-textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .interactive-input.correct, .interactive-textarea.correct {
+            border-color: #16a34a; /* green-600 */
+            background-color: #f0fdf4; /* green-50 */
+        }
+        .interactive-input.incorrect, .interactive-textarea.incorrect {
+            border-color: #dc2626; /* red-600 */
+            background-color: #fef2f2; /* red-50 */
+        }
+        .dialogue-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+        .dialogue-row p {
+            line-height: 1.7;
+        }
+        .speaker-icon {
+            font-weight: bold;
+            border-radius: 9999px;
+            height: 2rem;
+            width: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pea-hint {
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500; /* medium */
+            align-self: center;
+            flex-shrink: 0;
+            width: 150px; /* fixed width for alignment */
+            text-align: right;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+       
+        <!-- Main Tab Navigation -->
+        <div class="mb-6">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-6 overflow-x-auto" aria-label="Tabs">
+                    <button id="tab-pea" class="tab-btn active whitespace-nowrap py-4 px-1 font-semibold text-lg text-gray-600">PEA Technique</button>
+                    <button id="tab-unit1" class="tab-btn whitespace-nowrap py-4 px-1 font-semibold text-lg text-gray-600">Unit 1</button>
+                    <button id="tab-unit2" class="tab-btn whitespace-nowrap py-4 px-1 font-semibold text-lg text-gray-600">Unit 2</button>
+                    <button id="tab-unit3" class="tab-btn whitespace-nowrap py-4 px-1 font-semibold text-lg text-gray-600">Unit 3</button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Tab Content: PEA Technique -->
+        <div id="content-pea" class="tab-content active">
+            <!-- Sub Navigation for PEA -->
+            <div class="mb-8 border-b pb-4">
+                <nav class="flex space-x-2 sm:space-x-4" aria-label="Sub-navigation">
+                    <button class="sub-nav-btn active" data-target="sub-content-technique">PEA Technique</button>
+                    <button class="sub-nav-btn" data-target="sub-content-example">Contoh Amalan</button>
+                </nav>
+            </div>
+            <!-- Sub Content: PEA Technique (Theory) -->
+            <div id="sub-content-technique" class="sub-content active">
+                 <div class="text-center mb-10"><h3 class="text-3xl font-bold text-emerald-600 font-poppins tracking-wider">PEA TECHNIQUE</h3><p class="text-lg text-gray-500 mt-2">HOW TO PRACTICE ON CONTINUOUS DISCUSSION</p><p class="text-md text-gray-500">SPEAKING PART 3</p></div>
+                <div class="grid md:grid-cols-3 gap-8 mb-12"><div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-emerald-500"><h3 class="text-8xl font-bold">P</h3><p class="text-2xl font-semibold mt-2">Point</p></div><div class="flip-card-back"><h4 class="text-xl font-bold text-emerald-600 mb-2">Point</h4><p class="text-gray-700">State point selected.</p></div></div></div><div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-amber-500"><h3 class="text-8xl font-bold">E</h3><p class="text-2xl font-semibold mt-2">Elaboration / Example</p></div><div class="flip-card-back"><h4 class="text-xl font-bold text-amber-600 mb-2">Elaboration / Example</h4><p class="text-gray-700">Give a brief elaboration of the point selected. Give an example, when possible.</p></div></div></div><div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-sky-500"><h3 class="text-8xl font-bold">A</h3><p class="text-2xl font-semibold mt-2">Ask / Answer</p></div><div class="flip-card-back"><h4 class="text-xl font-bold text-sky-600 mb-2">Ask / Answer</h4><p class="text-gray-700">Ask your partner a question and answer your partner's question to show interaction and discussion.</p></div></div></div></div>
+                <div class="bg-slate-50 p-6 rounded-xl mb-12"><h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Suitable Cohesive Devices to be used with PEA Technique</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="space-y-6"><div class="bg-white p-4 rounded-lg shadow"><h4 class="font-bold text-emerald-700 mb-2">POINT</h4><ul class="list-disc list-inside text-gray-600 space-y-1"><li>As for me</li><li>In my opinion</li><li>Firstly</li><li>Apart from that</li><li>Besides that</li><li>To add on</li><li>In addition to that</li><li>Lastly</li></ul></div><div class="bg-white p-4 rounded-lg shadow"><h4 class="font-bold text-amber-700 mb-2">ELABORATION</h4><ul class="list-disc list-inside text-gray-600 space-y-1"><li>This is because</li><li>As we know</li></ul></div></div><div class="space-y-6"><div class="bg-white p-4 rounded-lg shadow"><h4 class="font-bold text-sky-700 mb-2">ASK</h4><ul class="list-disc list-inside text-gray-600 space-y-1"><li>What say you?</li><li>What's your opinion?</li><li>What's your thought about it?</li><li>What do you think?</li></ul></div><div class="bg-white p-4 rounded-lg shadow"><h4 class="font-bold text-orange-700 mb-2">EXAMPLE</h4><ul class="list-disc list-inside text-gray-600 space-y-1"><li>For example</li><li>For instance</li></ul></div></div><div class="bg-white p-4 rounded-lg shadow"><h4 class="font-bold text-violet-700 mb-2">ANSWER</h4><ul class="list-disc list-inside text-gray-600 space-y-1"><li>I totally agree with you</li><li>You are right</li><li>Yes, I agree</li></ul></div></div></div>
+            </div>
+            <!-- Sub Content: PEA Technique (Example) -->
+            <div id="sub-content-example" class="sub-content">
+                <div class="text-center mb-10"><h3 class="text-3xl font-bold text-sky-600 font-poppins">LET'S LOOK AT THE EXAMPLE</h3></div>
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12"><div class="bg-gray-50 p-6 rounded-xl"><h4 class="text-xl font-bold text-center text-gray-700 mb-8">Why do people shop online?</h4><div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center"><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline><line x1="10" y1="14" x2="14" y2="14"></line></svg><h5 class="font-semibold text-sm">No Crowds</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><h5 class="font-semibold text-sm">Time-saving</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><h5 class="font-semibold text-sm">Better Prices</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-purple-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line></svg><h5 class="font-semibold text-sm">Convenient</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-pink-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><h5 class="font-semibold text-sm">Wide Variety</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-yellow-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg><h5 class="font-semibold text-sm">Follow the Trend</h5></div></div><p class="text-xs text-gray-400 text-center mt-6">Taken from Contoh-contoh Item Bahasa Inggeris Kertas 3</p></div><div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg"><h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4><ol class="list-decimal list-inside space-y-2 text-gray-700"><li><strong>Crowd</strong> - several persons or things gathered together</li><li><strong>Convenient</strong> - not causing trouble or difficulty</li><li><strong>Trend</strong> - tendency</li><li><strong>Variety</strong> - a mixed collection or range</li></ol><div class="mt-4 bg-yellow-100 p-3 rounded-lg text-sm text-yellow-900 italic">A glossary helps low proficiency students to understand the task.</div></div></div>
+                <div class="mb-12"><h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3><div class="space-y-4"><details><summary class="bg-yellow-100 text-yellow-800">No crowd</summary><div class="details-content"><ul class="list-disc list-inside"><li>Avoid crowded places, especially during festive seasons.</li><li>Less stressful and more comfortable.</li><li>Have more time to browse around.</li></ul></div></details><details><summary class="bg-blue-100 text-blue-800">Time-saving</summary><div class="details-content"><ul class="list-disc list-inside"><li>Find what we need quickly without going through searching every aisles.</li><li>Search the item in second and check out within minutes.</li></ul></div></details><details><summary class="bg-green-100 text-green-800">Better prices</summary><div class="details-content"><ul class="list-disc list-inside"><li>Better discounts, vouchers and deals.</li><li>Free shipping is like free transportation cost.</li></ul></div></details><details><summary class="bg-purple-100 text-purple-800">Convenient</summary><div class="details-content"><ul class="list-disc list-inside"><li>Can shop anytime, anywhere.</li><li>Either at home or outside as long as we can access our shopping platform.</li></ul></div></details><details><summary class="bg-pink-100 text-pink-800">Wide variety</summary><div class="details-content"><ul class="list-disc list-inside"><li>Can shop from international store and nationwide store.</li><li>If a specific product not available in local town, can buy from the online store.</li></ul></div></details><details><summary class="bg-red-100 text-red-800">Follow the trend</summary><div class="details-content"><ul class="list-disc list-inside"><li>Loved by teenagers and young adult because it is modern.</li><li>Many influencers recommend online store.</li></ul></div></details></div><div class="mt-4 bg-green-50 p-4 rounded-lg text-center text-green-800 italic">With the help of possible elaborations, students can feel less threatened to try speaking task.</div></div>
+                <div><h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Example Answer using Template</h3><details><summary class="text-lg">Click to view the full example discussion</summary><div class="details-content space-y-3 text-sm sm:text-base"><div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Hi Candidate B, Today, we are going to discuss about <span class="font-semibold bg-green-200 px-1 rounded">why people shop online</span>. In my opinion, I think <span class="font-semibold bg-green-200 px-1 rounded">people shop online for better prices</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">online shops usually offer many discounts and vouchers which lower the price of the items</span>. For example, <span class="font-semibold bg-green-200 px-1 rounded">we can get free delivery vouchers that can save the cost of delivery and monthly vouchers like payday deal</span>. What say you?</p></div><div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. As for me, I think <span class="font-semibold bg-blue-200 px-1 rounded">convenient is a good reason too</span>. As we know, <span class="font-semibold bg-blue-200 px-1 rounded">online shops allow us to shop from anywhere as long as we have internet access</span>. For instance, <span class="font-semibold bg-blue-200 px-1 rounded">I can buy a new pair of shoes while lying comfortably on my bed</span>. What do you think?</p></div><div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. Apart from that, <span class="font-semibold bg-green-200 px-1 rounded">some stores offer a wider variety of products</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">many physical stores have limited stock due to limited storage space</span>. For instance, <span class="font-semibold bg-green-200 px-1 rounded">the huge online store offers more stock and product choices compared to the local physical clothing store</span>. What do you think?</p></div><div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. In addition, I think <span class="font-semibold bg-blue-200 px-1 rounded">shopping online has become a trend nowadays</span>. As we know, <span class="font-semibold bg-blue-200 px-1 rounded">many new online shopping sites have started to pop up due to the increasing popularity of online shopping</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">we have online shops like Tiktok Shop, Lazada, Shopee, Taobao and Temu</span>. What do you think?</p></div><div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. To add on, I think <span class="font-semibold bg-green-200 px-1 rounded">I prefer online shopping because it helps me avoid crowds</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">I am an introvert and feel uncomfortable in crowded places</span>. For instance, <span class="font-semibold bg-green-200 px-1 rounded">I can avoid awkward encounters with people I might know at the mall</span>. What do you think?</p></div><div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. Lastly, I think <span class="font-semibold bg-blue-200 px-1 rounded">online shopping also saves time</span>. This is because <span class="font-semibold bg-blue-200 px-1 rounded">searching items is normally quicker</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">I can avoid long queues at the cashier and shop from the comfort of my home</span>.</p></div><div class="p-3 bg-yellow-50 rounded-lg mt-4 border-t-2 border-yellow-200"><p><strong class="text-yellow-700">A:</strong> Let us decide the next <span class="font-semibold bg-yellow-200 px-1 rounded">discussion based reason why people shop online</span>. I strongly believe <span class="font-semibold bg-yellow-200 px-1 rounded">convenient is the best discussion based reason why people shop online</span>. This is because <span class="font-semibold bg-yellow-200 px-1 rounded">online shop can happen anywhere and anytime</span>. What do you think?</p></div><div class="p-3 bg-red-50 rounded-lg"><p><strong class="text-red-700">B:</strong> I agree with you. Not only that, I also think <span class="font-semibold bg-red-200 px-1 rounded">elaboration online shop makes shopping experience easier</span>. I think both of us have come to a conclusion. It had been an interesting discussion. Thank You.</p></div></div></details><div class="mt-4 bg-blue-50 p-4 rounded-lg text-center text-blue-800 italic">Students can use the template to help guide their answer.</div></div>
+            </div>
+        </div>
+
+        <!-- Main Tab Content: Unit 1 -->
+        <div id="content-unit1" class="tab-content">
+            <!-- Sub Navigation for Unit 1 -->
+            <div class="mb-8 border-b pb-4">
+                <nav class="flex flex-wrap gap-2 sm:space-x-4" aria-label="Sub-navigation">
+                    <button class="sub-nav-btn active" data-target="sub-content-unit1-comm">Teenagers Communication</button>
+                    <button class="sub-nav-btn" data-target="sub-content-unit1-safety">Communicate Safely Online</button>
+                </nav>
+            </div>
+
+            <!-- Sub Content: Unit 1 - Teenagers Communication (Example) -->
+            <div id="sub-content-unit1-comm" class="sub-content active">
+                <div class="text-center mb-10"><h3 class="text-4xl font-bold text-orange-500 font-poppins tracking-wider">UNIT 1</h3></div>
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12"><div class="bg-gray-50 p-6 rounded-xl"><h4 class="text-xl font-bold text-center text-gray-700 mb-8">How teenagers communicate with each other</h4><div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center"><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><h5 class="font-semibold text-sm">Face-to-face Interaction</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-purple-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><h5 class="font-semibold text-sm">Instant Messaging</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path><path d="M14.05 2a9 9 0 0 1 8 7.94"></path><path d="M14.05 6A5 5 0 0 1 18 10"></path></svg><h5 class="font-semibold text-sm">Voice & Video Calls</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-teal-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 11v0"></path></svg><h5 class="font-semibold text-sm">School Group Chats</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg><h5 class="font-semibold text-sm">Emojis & Stickers</h5></div><div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-indigo-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><h5 class="font-semibold text-sm">Social Media Engagement</h5></div></div></div><div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg"><h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4><ol class="list-decimal list-inside space-y-2 text-gray-700"><li><strong>Face-to-face</strong> - (of a situation) characterised by having those involved close together and facing each other.</li><li><strong>Interaction</strong> - mutual or reciprocal action or influence.</li><li><strong>Instant</strong> - produced or occurring with or as if with extreme rapidity and ease.</li><li><strong>Emojis</strong> - small digital images or icons used to express ideas or emotions.</li></ol></div></div>
+                <div class="mb-12">
+                     <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3>
+                     <div class="space-y-4">
+                        <details><summary class="bg-blue-100 text-blue-800">Face-to-face interaction</summary><div class="details-content"><ul class="list-disc list-inside"><li>Talking during school breaks, after class, or during co-curricular activities</li><li>Meeting at malls, cafes, or parks to socialize</li><li>Participating in group study sessions</li></ul></div></details>
+                        <details><summary class="bg-purple-100 text-purple-800">Instant messaging</summary><div class="details-content"><ul class="list-disc list-inside"><li>Using apps like WhatsApp, Telegram, or Messenger to text</li><li>Sharing quick updates, jokes, or personal thoughts</li><li>Keeping in touch easily, anytime and anywhere</li></ul></div></details>
+                        <details><summary class="bg-green-100 text-green-800">Voice and video calls</summary><div class="details-content"><ul class="list-disc list-inside"><li>Calling friends to catch up or discuss schoolwork</li><li>Using video chats to feel closer despite distance</li><li>Platforms like Zoom or FaceTime used for group calls</li></ul></div></details>
+                        <details><summary class="bg-teal-100 text-teal-800">School group chats</summary><div class="details-content"><ul class="list-disc list-inside"><li>Class WhatsApp or Telegram groups to discuss assignments</li><li>Coordinating school events or projects</li><li>Sharing announcements and important school reminders</li></ul></div></details>
+                        <details><summary class="bg-red-100 text-red-800">Emojis and stickers</summary><div class="details-content"><ul class="list-disc list-inside"><li>Expressing feelings without words</li><li>Adding humor and fun to conversations</li><li>Using trending memes and GIFs to connect</li></ul></div></details>
+                        <details><summary class="bg-indigo-100 text-indigo-800">Social media engagement</summary><div class="details-content"><ul class="list-disc list-inside"><li>Commenting on friends' posts and stories</li><li>Sharing photos, videos, or updates on platforms like Instagram, TikTok, Snapchat</li><li>Following trends and engaging in challenges</li></ul></div></details>
+                     </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Word Stock</h3>
+                    <div id="word-stock-container-comm" class="space-y-2">
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">face-to-face</span><span class="text-gray-600">berhadapan muka</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">interaction</span><span class="text-gray-600">interaksi</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">coordinating</span><span class="text-gray-600">menyelaraskan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">engagement</span><span class="text-gray-600">hubungan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">emotion</span><span class="text-gray-600">perasaan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">commonly</span><span class="text-gray-600">kebiasaanya</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">lively</span><span class="text-gray-600">rancak</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">interactive</span><span class="text-gray-600">interaktif</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">clarity</span><span class="text-gray-600">kejelasan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">observe</span><span class="text-gray-600">memperhatikan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">verbal cue</span><span class="text-gray-600">isyarat bunyi</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">miscommunication</span><span class="text-gray-600">salah faham</span></div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" id="new-word-comm" placeholder="New Word" class="flex-grow p-2 border rounded-md">
+                        <input type="text" id="new-meaning-comm" placeholder="Meaning" class="flex-grow p-2 border rounded-md">
+                        <button id="add-word-btn-comm" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Add</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Example Answer</h3>
+                    <details>
+                        <summary class="text-lg">Click to view the full example discussion for Unit 1</summary>
+                        <div class="details-content space-y-3 text-sm sm:text-base">
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Hi Candidate B. Today, we are going to discuss <span class="font-semibold bg-green-200 px-1 rounded">how teenagers communicate with each other</span>. In my opinion, I think <span class="font-semibold bg-green-200 px-1 rounded">good teenagers communicate best through face-to-face interaction</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">it offers better clarity and we can observe each other's body language</span>. For example, <span class="font-semibold bg-green-200 px-1 rounded">we can express our emotion clearly through our lively facial expression and verbal cues</span>. What say you?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. As for me, I think <span class="font-semibold bg-blue-200 px-1 rounded">instant messaging is a good way too</span>. This is because <span class="font-semibold bg-blue-200 px-1 rounded">it is interactive because we can send and receive messages very quickly and easily</span>. For instance, <span class="font-semibold bg-blue-200 px-1 rounded">teenagers can use apps like WhatsApp or Telegram to chat with their friends on a daily basis</span>. What do you think?</p></div>
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, you're right. Apart from that, <span class="font-semibold bg-green-200 px-1 rounded">teenagers can use voice and video calls to communicate with each other</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">teenagers can hear each other's voice and see their facial expressions anytime and anywhere, even if they are far apart</span>. For instance, <span class="font-semibold bg-green-200 px-1 rounded">teenagers can video call their best friend to ask about something exciting or to study together before an exam</span>. Do you agree?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree with you. In addition, I think <span class="font-semibold bg-blue-200 px-1 rounded">school group chat is also a good way to communicate</span>. This is because <span class="font-semibold bg-blue-200 px-1 rounded">teenagers can work together on their school project or events, keeping everyone in the loop through the group chat</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">my friends and I often help each other by sharing notes and reminders in our class WhatsApp group</span>. What do you think?</p></div>
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. To add on, I think <span class="font-semibold bg-green-200 px-1 rounded">emojis and stickers are also commonly used by teenagers in communication</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">teenagers can add emotion to their messages, making chats more lively and fun</span>. For instance, <span class="font-semibold bg-green-200 px-1 rounded">when I feel happy and excited about something, I usually send a lot of funny stickers or emojis to my friends to share my feelings</span>. What do you think?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. Lastly, I think <span class="font-semibold bg-blue-200 px-1 rounded">teenagers also communicate with each other through social media</span>. This is because <span class="font-semibold bg-blue-200 px-1 rounded">social media is fun and interactive to see what their friends share and respond to each other's post</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">I use my Instagram account to send direct messages to my friends. Sometimes, I will tag them in funny videos that they may enjoy</span>.</p></div>
+                            <div class="p-3 bg-yellow-50 rounded-lg mt-4 border-t-2 border-yellow-200"><p><strong class="text-yellow-700">A:</strong> Let us decide the best <span class="font-semibold bg-yellow-200 px-1 rounded">way teenagers communicate with each other</span>. I strongly believe <span class="font-semibold bg-yellow-200 px-1 rounded">face-to-face interaction is the best way teenagers can communicate with each other</span>. This is because <span class="font-semibold bg-yellow-200 px-1 rounded">it offers better clarity so we can hear each other's tone of voice and observe their body language</span>. What do you think?</p></div>
+                            <div class="p-3 bg-red-50 rounded-lg"><p><strong class="text-red-700">B:</strong> I agree with you. Not only that, I also think <span class="font-semibold bg-red-200 px-1 rounded">these verbal cues can help us understand others better and avoid miscommunication or misunderstanding</span>. I think both of us have come to a conclusion. It had been an interesting discussion. Thank you.</p></div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Sub Content: Unit 1 - Communicate Safely Online (Interactive) -->
+            <div id="sub-content-unit1-safety" class="sub-content">
+                 <div class="text-center mb-10"><h3 class="text-3xl font-bold text-rose-600 font-poppins">How to Communicate Safely Online</h3></div>
+                
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12">
+                     <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle><line x1="1" y1="1" x2="23" y2="23"></line></svg><h5 class="font-semibold text-sm">Avoid Sharing Personal Info</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><h5 class="font-semibold text-sm">Use Strong Passwords</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-yellow-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg><h5 class="font-semibold text-sm">Careful with Strangers</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><h5 class="font-semibold text-sm">Keep Accounts Private</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-orange-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><h5 class="font-semibold text-sm">Report Suspicious Behaviour</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-purple-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg><h5 class="font-semibold text-sm">Think Before Sharing</h5></div>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
+                        <h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Personal</strong> - of, relating to, or affecting a particular person.</li>
+                            <li><strong>Careful</strong> - making sure of avoiding potential danger, mishap or harm; cautious.</li>
+                            <li><strong>Strangers</strong> - people whom one does not know or with whom one is not familiar.</li>
+                            <li><strong>Private</strong> - only for one person or group and not for everyone.</li>
+                            <li><strong>Suspicious</strong> - having or showing a feeling that something is wrong or that something bad or illegal is happening.</li>
+                            <li><strong>Behaviour</strong> - the way in which one acts or conducts oneself, especially towards others.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3>
+                    <div class="space-y-4">
+                        <details><summary class="bg-red-100 text-red-800">Avoid sharing personal information</summary><div class="details-content"><ul class="list-disc list-inside"><li>Strangers might use them to harm you.</li><li>Can lead to identity theft.</li><li>e.g. full name, phone number and address.</li></ul></div></details>
+                        <details><summary class="bg-blue-100 text-blue-800">Use strong passwords</summary><div class="details-content"><ul class="list-disc list-inside"><li>Weak passwords can be hacked easily.</li><li>Someone can pretend to be you or steal your data.</li><li>e.g. use the combination of letters, numbers and symbols as passwords.</li></ul></div></details>
+                        <details><summary class="bg-yellow-100 text-yellow-800">Be careful with strangers</summary><div class="details-content"><ul class="list-disc list-inside"><li>Some people may lie about who they are.</li><li>Do not trust anyone easily.</li><li>Only chat with people you know in real life.</li></ul></div></details>
+                        <details><summary class="bg-green-100 text-green-800">Keep accounts private</summary><div class="details-content"><ul class="list-disc list-inside"><li>Have more control over who sees your content.</li><li>Don't set your profile to 'public'.</li><li>Only allow friends or known people to follow/view.</li></ul></div></details>
+                        <details><summary class="bg-orange-100 text-orange-800">Report suspicious behaviour</summary><div class="details-content"><ul class="list-disc list-inside"><li>e.g. when someone sends strange messages or asks personal questions.</li><li>Report it to trusted adults like teachers or parents.</li></ul></div></details>
+                        <details><summary class="bg-purple-100 text-purple-800">Think before sharing</summary><div class="details-content"><ul class="list-disc list-inside"><li>As the saying goes, think before you leap.</li><li>Don't post location or photos of your home/school.</li><li>Don't share something without checking its reliability.</li></ul></div></details>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Word Stock</h3>
+                     <div id="word-stock-container-safety" class="space-y-2">
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">suspicious</span><span class="text-gray-600">rasa sangsi</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">identity theft</span><span class="text-gray-600">kecurian identiti</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">think before you leap</span><span class="text-gray-600">berfikir sebelum membuat keputusan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">reliability</span><span class="text-gray-600">kebolehpercayaan</span></div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" id="new-word-safety" placeholder="New Word" class="flex-grow p-2 border rounded-md">
+                        <input type="text" id="new-meaning-safety" placeholder="Meaning" class="flex-grow p-2 border rounded-md">
+                        <button id="add-word-btn-safety" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Add</button>
+                    </div>
+                </div>
+                <!-- Interactive exercise placeholder -->
+                <div id="interactive-exercise-unit1-safety"></div>
+            </div>
+        </div>
+
+        <!-- Main Tab Content: Unit 2 -->
+        <div id="content-unit2" class="tab-content">
+             <!-- Sub Navigation for Unit 2 -->
+            <div class="mb-8 border-b pb-4">
+                <nav class="flex flex-wrap gap-2 sm:space-x-4" aria-label="Sub-navigation">
+                    <button class="sub-nav-btn active" data-target="sub-content-unit2-career">Career Choices</button>
+                    <button class="sub-nav-btn" data-target="sub-content-unit2-safety">Road Accident Safety</button>
+                </nav>
+            </div>
+
+            <!-- Sub Content: Unit 2 - Career Choices (Example) -->
+            <div id="sub-content-unit2-career" class="sub-content active">
+                <div class="text-center mb-10"><h3 class="text-4xl font-bold text-teal-500 font-poppins tracking-wider">UNIT 2</h3></div>
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12">
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <h4 class="text-xl font-bold text-center text-gray-700 mb-8">Reasons for Career Choices</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><h5 class="font-semibold text-sm">Family Influence</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><h5 class="font-semibold text-sm">Job Security</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-purple-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg><h5 class="font-semibold text-sm">Media Influence</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-orange-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg><h5 class="font-semibold text-sm">Work Environment</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><h5 class="font-semibold text-sm">Famous or Respected Job</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-yellow-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="12" r="5"></circle><path d="M12 12h7.5"></path><path d="M12 12l5.3-5.3"></path><path d="M12 12v7.5"></path><path d="M12 12l-5.3 5.3"></path><path d="M12 12H4.5"></path><path d="M12 12L6.7 6.7"></path><path d="M12 12v-7.5"></path><path d="M12 12l5.3 5.3"></path></svg><h5 class="font-semibold text-sm">Flexible Working Hours</h5></div>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
+                        <h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Influence</strong> - the capacity to have an effect on the character, development, or behaviour of someone or something, or the effect itself.</li>
+                            <li><strong>Security</strong> - the state of being free from danger or threat.</li>
+                            <li><strong>Environment</strong> - the surroundings or conditions in which a person, animal, or plant lives or operates.</li>
+                            <li><strong>Flexible</strong> - able to change or be changed easily according to the situation.</li>
+                            <li><strong>Respected</strong> - admired by many people for your qualities or achievements.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3>
+                    <div class="space-y-4">
+                        <details><summary class="bg-blue-100 text-blue-800">Family influence</summary><div class="details-content"><ul class="list-disc list-inside"><li>Parents or relatives often guide teenagers in choosing careers they believe are stable or prestigious.</li><li>Some may follow in their parents' footsteps or choose a job encouraged by family tradition or expectations.</li></ul></div></details>
+                        <details><summary class="bg-green-100 text-green-800">Job security</summary><div class="details-content"><ul class="list-disc list-inside"><li>A stable job with long-term opportunities is attractive to many.</li><li>People often choose careers in government, healthcare, or education because of lower risk of being unemployed.</li></ul></div></details>
+                        <details><summary class="bg-purple-100 text-purple-800">Media influence</summary><div class="details-content"><ul class="list-disc list-inside"><li>Movies, TV shows, social media, and influencers can make certain careers look appealing or glamorous.</li><li>For example, a show about doctors or lawyers may inspire someone to pursue that path.</li></ul></div></details>
+                        <details><summary class="bg-orange-100 text-orange-800">Work environment</summary><div class="details-content"><ul class="list-disc list-inside"><li>Some people prefer calm, office-based jobs, while others may want dynamic or outdoor settings.</li><li>The comfort, location, and atmosphere of a workplace play a big role in career decisions.</li></ul></div></details>
+                        <details><summary class="bg-red-100 text-red-800">Famous or respected job</summary><div class="details-content"><ul class="list-disc list-inside"><li>Careers like doctors, pilots, engineers, or lawyers are seen as prestigious and gain respect from society.</li><li>Some choose these paths for the recognition and admiration they receive.</li></ul></div></details>
+                        <details><summary class="bg-yellow-100 text-yellow-800">Flexible working hours</summary><div class="details-content"><ul class="list-disc list-inside"><li>Many prefer jobs that allow them to balance work with personal time or family responsibilities.</li><li>Freelancers, creatives, and certain tech professionals enjoy flexible schedules.</li></ul></div></details>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Word Stock</h3>
+                    <div id="word-stock-container-unit2-career" class="space-y-2">
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">flexible</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">security</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">stable</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">prestigious</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">parents' footsteps</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">unemployed</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">appealing</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">pursue</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">gain</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">recognition</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">medical field</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">justice</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">guaranteed future</span><span class="text-gray-600"></span></div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" id="new-word-unit2-career" placeholder="New Word" class="flex-grow p-2 border rounded-md">
+                        <input type="text" id="new-meaning-unit2-career" placeholder="Meaning" class="flex-grow p-2 border rounded-md">
+                        <button id="add-word-btn-unit2-career" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Add</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Example Answer</h3>
+                    <details>
+                        <summary class="text-lg">Click to view the full example discussion for Unit 2</summary>
+                        <div class="details-content space-y-3 text-sm sm:text-base">
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Hi Candidate B. We are going to discuss about <span class="font-semibold bg-green-200 px-1 rounded">reasons for career choices</span>. In my opinion, I think <span class="font-semibold bg-green-200 px-1 rounded">many people choose a career because of family influence</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">parents or other family members may influence a teenager's career choice, believing it's stable and prestigious</span>. For example, <span class="font-semibold bg-green-200 px-1 rounded">a father who is a doctor may want his son to work in the medical field</span>. What say you?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. As for me, I think <span class="font-semibold bg-blue-200 px-1 rounded">job security is another good reason</span>. As we know, <span class="font-semibold bg-blue-200 px-1 rounded">everyone wants to have a stable life and a long-term employment</span>. For instance, <span class="font-semibold bg-blue-200 px-1 rounded">people choose to be teachers, doctors, nurses and other government jobs</span>. What do you think?</p></div>
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. Apart from that, <span class="font-semibold bg-green-200 px-1 rounded">media influence is also another factor to look at</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">TV shows and movies can inspire teenagers to choose certain jobs</span>. For instance, <span class="font-semibold bg-green-200 px-1 rounded">after watching many football videos on TikTok, I want to be a professional football player</span>. What do you think?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. In addition, I think <span class="font-semibold bg-blue-200 px-1 rounded">work environment is a good reason too</span>. As we know, <span class="font-semibold bg-blue-200 px-1 rounded">some prefer to work indoors, while others like to work outdoors or travel</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">a farmer doesn't like sitting all day at the desk so he has become a tour guide because he likes seeing new places and travelling</span>. What do you think?</p></div>
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. To add on, I think <span class="font-semibold bg-green-200 px-1 rounded">a famous or a respected job is another good reason</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">some careers are appealing to teenagers because they want to gain recognition and respect</span>. For instance, <span class="font-semibold bg-green-200 px-1 rounded">I want to become a lawyer to help people to get justice and I want to be respected</span>. What do you think?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. Lastly, I think <span class="font-semibold bg-blue-200 px-1 rounded">flexible working hours is another point we need to consider</span>. This is because <span class="font-semibold bg-blue-200 px-1 rounded">some jobs allow more freedom in their schedule, so people can work whenever they want</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">a graphic designer can work from home and choose his or her own time</span>.</p></div>
+                            <div class="p-3 bg-yellow-50 rounded-lg mt-4 border-t-2 border-yellow-200"><p><strong class="text-yellow-700">A:</strong> Let us decide the best <span class="font-semibold bg-yellow-200 px-1 rounded">reason for career choices</span>. I strongly believe <span class="font-semibold bg-yellow-200 px-1 rounded">job security is the best reason for career choice</span>. This is because <span class="font-semibold bg-yellow-200 px-1 rounded">most people want jobs that can guarantee their future and they won't be unemployed</span>. What do you think?</p></div>
+                            <div class="p-3 bg-red-50 rounded-lg"><p><strong class="text-red-700">B:</strong> I agree with you. I think both of us have come to a conclusion. It had been an interesting discussion. Thank you.</p></div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            
+            <!-- Sub Content: Unit 2 - Road Accident Safety (Interactive) -->
+            <div id="sub-content-unit2-safety" class="sub-content">
+                <div class="text-center mb-10"><h3 class="text-3xl font-bold text-rose-600 font-poppins">How to be safe during a road accident</h3></div>
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12">
+                     <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><h5 class="font-semibold text-sm">Prevention</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><h5 class="font-semibold text-sm">Stay Calm</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-yellow-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><h5 class="font-semibold text-sm">Ensure Visibility</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><h5 class="font-semibold text-sm">Call Emergency Services</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-indigo-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg><h5 class="font-semibold text-sm">Gather Information</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-purple-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l.707.707a1 1 0 0 1 0 1.414L3.414 13.414a1 1 0 0 1-1.414 0L1 12l11-10z"></path><path d="M12 22l.707.707a1 1 0 0 0 0-1.414L3.414 11.414a1 1 0 0 0-1.414 0L1 12l11 10z"></path></svg><h5 class="font-semibold text-sm">Seek Medical Attention</h5></div>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
+                        <h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Prevention</strong> - the act of stopping someone from doing something or something from happening.</li>
+                            <li><strong>Ensure</strong> - to make sure.</li>
+                            <li><strong>Visibility</strong> - the range of distance over which things may be (clearly) seen.</li>
+                            <li><strong>Emergency services</strong> - the organisations that deal with emergencies, e.g. the police, fire, ambulance, and coast services.</li>
+                            <li><strong>Medical</strong> - Healing, medicine or doctor.</li>
+                        </ol>
+                    </div>
+                </div>
+                 <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3>
+                    <div class="space-y-4">
+                        <details><summary class="bg-blue-100 text-blue-800">Prevention</summary><div class="details-content"><ul class="list-disc list-inside"><li>Wear seatbelts at all times (driver & passenger).</li><li>Ensure regular vehicle maintenance (tires, brakes, lights).</li><li>Obey speed limits and traffic laws.</li><li>Avoid driving when excessively tired.</li></ul></div></details>
+                        <details><summary class="bg-green-100 text-green-800">Stay calm</summary><div class="details-content"><ul class="list-disc list-inside"><li>Do not panic, take deep breaths.</li><li>If driving, keep hands on wheel and brace for impact.</li><li>Once stopped, quickly assess the situation.</li><li>Calmness leads to better decision-making.</li></ul></div></details>
+                        <details><summary class="bg-yellow-100 text-yellow-800">Ensure Visibility</summary><div class="details-content"><ul class="list-disc list-inside"><li>Immediately turn on hazard warning lights.</li><li>If safe, place a safety triangle or flares behind your vehicle.</li><li>Move the car out of the road if possible and safe.</li><li>Helps prevent further collisions, especially at night or bad weather.</li></ul></div></details>
+                        <details><summary class="bg-red-100 text-red-800">Call emergency services</summary><div class="details-content"><ul class="list-disc list-inside"><li>Dial 999 (Malaysia's emergency number) immediately.</li><li>Provide clear location details and describe the accident/injuries.</li><li>Do not move seriously injured individuals unless immediate danger (e.g., fire).</li><li>Trained professionals can assess and handle injuries safely.</li></ul></div></details>
+                        <details><summary class="bg-indigo-100 text-indigo-800">Gather Information</summary><div class="details-content"><ul class="list-disc list-inside"><li>If safe and able, take photos of vehicle damage, road conditions, landmarks.</li><li>Exchange contact, vehicle, and insurance details with other parties.</li><li>Do NOT admit fault at the scene.</li><li>Information is crucial for police reports and insurance claims.</li></ul></div></details>
+                        <details><summary class="bg-purple-100 text-purple-800">Seek medical attention</summary><div class="details-content"><ul class="list-disc list-inside"><li>Visit a doctor/hospital even for seemingly minor injuries.</li><li>Some injuries (e.g., whiplash, internal) might not show immediately.</li><li>A medical report is vital for insurance purposes.</li><li>Prioritize your health and well-being after any accident.</li></ul></div></details>
+                    </div>
+                </div>
+                 <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Word Stock</h3>
+                    <div id="word-stock-container-unit2-safety" class="space-y-2">
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">prevention</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">ensure</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">visibility</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">seek</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">medical attention</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">maintenance</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">obey</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">excessively tired</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">brace for impact</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">assess</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">hazard light</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">flare</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">collision</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">immediate danger</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">crucial</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">seemingly</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">whiplash</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">vital</span><span class="text-gray-600"></span></div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" id="new-word-unit2-safety" placeholder="New Word" class="flex-grow p-2 border rounded-md">
+                        <input type="text" id="new-meaning-unit2-safety" placeholder="Meaning" class="flex-grow p-2 border rounded-md">
+                        <button id="add-word-btn-unit2-safety" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Add</button>
+                    </div>
+                </div>
+                <!-- Interactive exercise placeholder -->
+                <div id="interactive-exercise-unit2-safety"></div>
+            </div>
+        </div>
+        
+        <!-- Main Tab Content: Unit 3 -->
+        <div id="content-unit3" class="tab-content">
+            <!-- Sub Navigation for Unit 3 -->
+            <div class="mb-8 border-b pb-4">
+                <nav class="flex flex-wrap gap-2 sm:space-x-4" aria-label="Sub-navigation">
+                    <button class="sub-nav-btn active" data-target="sub-content-unit3-extreme">Extreme Sports</button>
+                    <button class="sub-nav-btn" data-target="sub-content-unit3-gifts">Gifts for a Friend</button>
+                </nav>
+            </div>
+
+            <!-- Sub Content: Unit 3 - Extreme Sports (Example) -->
+            <div id="sub-content-unit3-extreme" class="sub-content active">
+                <div class="text-center mb-10"><h3 class="text-4xl font-bold text-purple-600 font-poppins tracking-wider">UNIT 3</h3></div>
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12">
+                     <div class="bg-gray-50 p-6 rounded-xl">
+                        <h4 class="text-xl font-bold text-center text-gray-700 mb-8">Why People Do Extreme Sports</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><h5 class="font-semibold text-sm">Thrill & Excitement</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg><h5 class="font-semibold text-sm">Challenging Themselves</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path><path d="M12 7v6"></path><path d="M12 17h.01"></path></svg><h5 class="font-semibold text-sm">Reducing Stress</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-yellow-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><h5 class="font-semibold text-sm">Overcoming Fears</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-purple-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg><h5 class="font-semibold text-sm">Sharing on Social Media</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-indigo-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><h5 class="font-semibold text-sm">Inspired by Others</h5></div>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
+                        <h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Thrill</strong> - a feeling of extreme happiness.</li>
+                            <li><strong>Challenging</strong> - testing one's abilities.</li>
+                            <li><strong>Reducing</strong> - make smaller or lesser in amount.</li>
+                            <li><strong>Overcoming</strong> - succeed in dealing with something (usually a problem).</li>
+                            <li><strong>Inspired</strong> - strong feeling to do something because you see or hear something special.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3>
+                    <div class="space-y-4">
+                        <details><summary class="bg-red-100 text-red-800">Thrill and excitement</summary><div class="details-content"><ul class="list-disc list-inside"><li>Firstly, some people love the feeling of excitement.</li><li>Extreme sports like skydiving or bungee jumping make them feel very alive.</li><li>It gives them a special feeling that normal activities cannot give.</li></ul></div></details>
+                        <details><summary class="bg-blue-100 text-blue-800">Challenging themselves</summary><div class="details-content"><ul class="list-disc list-inside"><li>Secondly, they like to test their own limits.</li><li>By doing dangerous activities, they can see how brave or strong they are.</li><li>It makes them feel proud when they succeed.</li></ul></div></details>
+                        <details><summary class="bg-green-100 text-green-800">Reducing stress</summary><div class="details-content"><ul class="list-disc list-inside"><li>Another reason is to reduce stress.</li><li>Many people do extreme sports to forget about their problems.</li><li>It helps them to relax and feel free.</li></ul></div></details>
+                        <details><summary class="bg-yellow-100 text-yellow-800">Overcoming fears</summary><div class="details-content"><ul class="list-disc list-inside"><li>Some people are scared of things like heights or water.</li><li>By doing extreme sports like rock climbing or scuba diving, they can face their fear.</li><li>This helps them become more confident.</li></ul></div></details>
+                        <details><summary class="bg-purple-100 text-purple-800">Sharing on Social Media</summary><div class="details-content"><ul class="list-disc list-inside"><li>Nowadays, many people want to post cool photos and videos online.</li><li>Doing risky sports can make them look interesting and adventurous.</li><li>They enjoy getting likes and comments.</li></ul></div></details>
+                        <details><summary class="bg-indigo-100 text-indigo-800">Inspired by athletes or friends</summary><div class="details-content"><ul class="list-disc list-inside"><li>Lastly, some people are influenced by others.</li><li>They see famous athletes or their friends doing extreme sports.</li><li>This makes them want to try it too.</li></ul></div></details>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Word Stock</h3>
+                    <div id="word-stock-container-unit3-extreme" class="space-y-2">
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">thrill</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">overcoming</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">alive</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">face</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">risky sport</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">adventurous</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">adrenaline rush</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">test their limit</span><span class="text-gray-600"></span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">influenced by</span><span class="text-gray-600"></span></div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" id="new-word-unit3-extreme" placeholder="New Word" class="flex-grow p-2 border rounded-md">
+                        <input type="text" id="new-meaning-unit3-extreme" placeholder="Meaning" class="flex-grow p-2 border rounded-md">
+                        <button id="add-word-btn-unit3-extreme" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Add</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Example Answer</h3>
+                    <details>
+                        <summary class="text-lg">Click to view the full example discussion</summary>
+                        <div class="details-content space-y-3 text-sm sm:text-base">
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Hi Candidate B, Today we are going to discuss the topic of <span class="font-semibold bg-green-200 px-1 rounded">why people do extreme sports</span>. In my opinion, I think <span class="font-semibold bg-green-200 px-1 rounded">people do extreme sports for the thrill and excitement</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">extreme sports like skydiving or bungee jumping make them feel very alive. It gives them a special feeling that normal activities cannot give</span>. For example, <span class="font-semibold bg-green-200 px-1 rounded">people who go bungee jumping feel a strong adrenaline rush that makes them very excited</span>. What say you?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. As for me, I think <span class="font-semibold bg-blue-200 px-1 rounded">the point of challenging themselves is another good reason</span>. As we know, <span class="font-semibold bg-blue-200 px-1 rounded">some people like to test their limits</span>. For instance, <span class="font-semibold bg-blue-200 px-1 rounded">someone who climbs Mount Everest does it to prove they are strong and brave</span>. What do you think?</p></div>
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. Apart from that, <span class="font-semibold bg-green-200 px-1 rounded">reducing stress is also another factor to look at</span>. This is because <span class="font-semibold bg-green-200 px-1 rounded">many people do the activity to forget their stress or problems</span>. For example, <span class="font-semibold bg-green-200 px-1 rounded">a busy office worker might go for a skydiving trip to forget about work stress</span>. What do you think?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. In addition, I think <span class="font-semibold bg-blue-200 px-1 rounded">overcoming fears is a good factor too</span>. As we know, <span class="font-semibold bg-blue-200 px-1 rounded">some people are scared of things like heights or water</span>. For example, <span class="font-semibold bg-blue-200 px-1 rounded">a person who is scared of heights can overcome their fear by trying skydiving. After jumping from the plane and landing safely, they will feel more confident and less afraid of heights</span>. What do you think?</p></div>
+                            <div class="p-3 bg-green-50 rounded-lg"><p><strong class="text-green-700">A:</strong> Yes, I agree. To add on, I think <span class="font-semibold bg-green-200 px-1 rounded">sharing on social media is another good point to talk about</span>. This is because, <span class="font-semibold bg-green-200 px-1 rounded">nowadays, many people want to post cool photos and videos online</span>. For example, <span class="font-semibold bg-green-200 px-1 rounded">many young people post videos of themselves doing parkour to look cool on Instagram</span>. What do you think?</p></div>
+                            <div class="p-3 bg-blue-50 rounded-lg"><p><strong class="text-blue-700">B:</strong> Yes, I agree. Lastly, I think <span class="font-semibold bg-blue-200 px-1 rounded">being inspired by athletes or friends is also worth talking about</span>. This is because <span class="font-semibold bg-blue-200 px-1 rounded">some people are easily influenced by others. Especially famous athletes or even their friends</span>. For instance, <span class="font-semibold bg-blue-200 px-1 rounded">after watching a famous YouTuber go scuba diving, someone might feel inspired to try it too</span>.</p></div>
+                            <div class="p-3 bg-yellow-50 rounded-lg mt-4 border-t-2 border-yellow-200"><p><strong class="text-yellow-700">A:</strong> Let us decide the best <span class="font-semibold bg-yellow-200 px-1 rounded">reason for people to do extreme sports</span>. I strongly believe <span class="font-semibold bg-yellow-200 px-1 rounded">sharing on social media is the best reason</span>. This is because <span class="font-semibold bg-yellow-200 px-1 rounded">many people, especially teenagers nowadays, live for social media content. Their content will attract more followers and also income</span>. What do you think?</p></div>
+                            <div class="p-3 bg-red-50 rounded-lg"><p><strong class="text-red-700">B:</strong> I agree with you. Not only that, I also think <span class="font-semibold bg-red-200 px-1 rounded">by sharing on social media people can appear cool and be more famous among their friends</span>. I think both of us have come to a conclusion. It had been an interesting discussion. Thank You.</p></div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Sub Content: Unit 3 - Gifts for a Friend (Interactive) -->
+            <div id="sub-content-unit3-gifts" class="sub-content">
+                <div class="text-center mb-10"><h3 class="text-3xl font-bold text-cyan-600 font-poppins">Gifts to buy for a close friend</h3></div>
+                <div class="grid md:grid-cols-2 gap-8 items-start mb-12">
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><h5 class="font-semibold text-sm">Book</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-yellow-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><circle cx="12" cy="14" r="4"></circle><line x1="12" y1="6" x2="12.01" y2="6"></line></svg><h5 class="font-semibold text-sm">Gadget</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-green-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg><h5 class="font-semibold text-sm">Handicraft</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-cyan-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M7 15h0M2 9h20"></path></svg><h5 class="font-semibold text-sm">Gift Card</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-orange-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h1z"></path><path d="M20 22a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h1z"></path><path d="M4 22a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H3a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h1z"></path></svg><h5 class="font-semibold text-sm">Flowers</h5></div>
+                            <div class="p-3 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"><svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-red-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l-4.2 4.2c-1.1.9-2.6 1.3-4.1 1.1C2.5 7.1 1.5 8.3 2.1 9.5l1.5 3c.6 1.2 1.7 2.1 3.1 2.5l5.3 1.5c.2 0 .4 0 .6 0l5.3-1.5c1.4-.4 2.5-1.3 3.1-2.5l1.5-3c.6-1.2-.4-2.4-1.7-2.2-1.5.2-3-.2-4.1-1.1L12 2z"></path><path d="M12 22l-1.4-1.4c-1.1-.9-2.6-1.3-4.1-1.1-1.2.2-2.3-1-1.7-2.2l1.5-3c.6-1.2 1.7-2.1 3.1-2.5l5.3-1.5c.2 0 .4 0 .6 0l5.3 1.5c1.4.4 2.5 1.3 3.1 2.5l1.5 3c.6 1.2-.4 2.4-1.7-2.2-1.5-.2-3 .2-4.1 1.1L12 22z"></path></svg><h5 class="font-semibold text-sm">Jewellery</h5></div>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
+                        <h4 class="text-2xl font-bold text-yellow-800 mb-4 font-poppins">GLOSSARY</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Handicraft</strong> - skilled work done by hand, e.g knitting, pottery, model-making.</li>
+                            <li><strong>Gift card</strong> - a card that can be exchanged in a shop or on a website for goods or services of the value that is printed on it.</li>
+                            <li><strong>Jewellery</strong> - decorative objects worn on your clothes or body that are usually made from valuable metals, such as gold and silver, and precious stones.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Possible Elaboration</h3>
+                    <div class="space-y-4">
+                        <details><summary class="bg-blue-100 text-blue-800">Book</summary><div class="details-content"><ul class="list-disc list-inside"><li>A great gift if your friend loves reading.</li><li>You can choose a novel, motivational book, or something related to their hobby.</li></ul></div></details>
+                        <details><summary class="bg-yellow-100 text-yellow-800">Gadget</summary><div class="details-content"><ul class="list-disc list-inside"><li>Useful for tech-savvy friends-examples include headphones, smartwatches, or phone accessories.</li><li>It shows you know their interests and lifestyle.</li></ul></div></details>
+                        <details><summary class="bg-green-100 text-green-800">Handicraft</summary><div class="details-content"><ul class="list-disc list-inside"><li>Handmade items like keychains, candles, or photo frames feel personal and thoughtful.</li><li>It's a unique way to show effort and care.</li></ul></div></details>
+                        <details><summary class="bg-cyan-100 text-cyan-800">Gift card</summary><div class="details-content"><ul class="list-disc list-inside"><li>Perfect if you're unsure what they want.</li><li>They can use it to buy whatever they like from their favorite store.</li></ul></div></details>
+                        <details><summary class="bg-orange-100 text-orange-800">Flowers</summary><div class="details-content"><ul class="list-disc list-inside"><li>A simple but meaningful gesture to show appreciation and brighten their day.</li><li>Suitable for special occasions like birthdays or celebrations.</li></ul></div></details>
+                        <details><summary class="bg-red-100 text-red-800">Jewellery</summary><div class="details-content"><ul class="list-disc list-inside"><li>Can be a bracelet, necklace, or ring that holds sentimental value.</li><li>Ideal for a close friend you've known for a long time.</li></ul></div></details>
+                    </div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold text-center text-slate-700 mb-6 font-poppins">Word Stock</h3>
+                    <div id="word-stock-container-unit3-gifts" class="space-y-2">
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">handicraft</span><span class="text-gray-600">kraftangan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">tech-savvy</span><span class="text-gray-600">celik teknologi</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">thoughtful</span><span class="text-gray-600">berfikir dengan teliti</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">unique</span><span class="text-gray-600">unik</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">appreciation</span><span class="text-gray-600">penghargaan</span></div>
+                        <div class="bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between"><span class="font-semibold text-green-800">sentimental value</span><span class="text-gray-600">nilai sentimental</span></div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" id="new-word-unit3-gifts" placeholder="New Word" class="flex-grow p-2 border rounded-md">
+                        <input type="text" id="new-meaning-unit3-gifts" placeholder="Meaning" class="flex-grow p-2 border rounded-md">
+                        <button id="add-word-btn-unit3-gifts" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Add</button>
+                    </div>
+                </div>
+                <!-- Interactive exercise placeholder -->
+                 <div id="interactive-exercise-unit3-gifts"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Data for Interactive Exercises ---
+        const exerciseData = {
+            'unit1-safety': {
+                topic: 'How to Communicate Safely Online',
+                blanks: [
+                    { id: 'u1s_a1_point', keywords: ['personal', 'info', 'sharing', 'avoid'] },
+                    { id: 'u1s_a1_elab', keywords: ['strangers', 'harm', 'identity', 'theft'] },
+                    { id: 'u1s_a1_eg', keywords: ['name', 'phone', 'address', 'number'] },
+                    { id: 'u1s_b1_point', keywords: ['password', 'strong', 'passwords'] },
+                    { id: 'u1s_b1_elab', keywords: ['weak', 'hacked', 'easily'] },
+                    { id: 'u1s_b1_eg', keywords: ['combination', 'letters', 'numbers', 'symbols'] },
+                    { id: 'u1s_a2_point', keywords: ['private', 'accounts'] },
+                    { id: 'u1s_a2_elab', keywords: ['control', 'sees', 'content'] },
+                    { id: 'u1s_b2_point', keywords: ['think', 'sharing', 'leap'] },
+                    { id: 'u1s_b2_elab', keywords: ['reliability', 'checking'] },
+                    { id: 'u1s_conclude_point', keywords: ['personal', 'info', 'sharing', 'avoid'] },
+                    { id: 'u1s_conclude_elab', keywords: ['identity', 'theft'] }
+                ]
+            },
+            'unit2-safety': {
+                topic: 'How to be safe during a road accident',
+                 blanks: [
+                    { id: 'u2s_a1_point', keywords: ['calm', 'panic'] },
+                    { id: 'u2s_a1_elab', keywords: ['decision', 'making', 'better'] },
+                    { id: 'u2s_a1_eg', keywords: ['breath', 'deep'] },
+                    { id: 'u2s_b1_point', keywords: ['emergency', 'services', 'call', '999'] },
+                    { id: 'u2s_b1_elab', keywords: ['trained', 'professionals', 'handle', 'injuries'] },
+                    { id: 'u2s_b1_eg', keywords: ['location', 'details', 'describe'] },
+                    { id: 'u2s_a2_point', keywords: ['visibility', 'ensure', 'hazard'] },
+                    { id: 'u2s_a2_elab', keywords: ['prevent', 'collisions', 'further'] },
+                    { id: 'u2s_b2_point', keywords: ['medical', 'attention', 'seek'] },
+                    { id: 'u2s_b2_elab', keywords: ['injuries', 'whiplash', 'internal', 'show'] },
+                    { id: 'u2s_conclude_point', keywords: ['emergency', 'services', 'call'] },
+                    { id: 'u2s_conclude_elab', keywords: ['danger', 'immediate', 'injured'] }
+                ]
+            },
+            'unit3-gifts': {
+                topic: 'Gifts to buy for a close friend',
+                blanks: [
+                    { id: 'u3g_a1_point', keywords: ['book', 'reading', 'novel'] },
+                    { id: 'u3g_a1_elab', keywords: ['hobby', 'loves reading'] },
+                    { id: 'u3g_a1_eg', keywords: ['motivational', 'novel'] },
+                    { id: 'u3g_b1_point', keywords: ['gadget', 'headphones', 'smartwatch'] },
+                    { id: 'u3g_b1_elab', keywords: ['tech-savvy', 'interests', 'lifestyle'] },
+                    { id: 'u3g_b1_eg', keywords: ['headphones', 'smartwatch', 'accessories'] },
+                    { id: 'u3g_a2_point', keywords: ['handicraft', 'handmade'] },
+                    { id: 'u3g_a2_elab', keywords: ['personal', 'thoughtful', 'effort', 'care'] },
+                    { id: 'u3g_b2_point', keywords: ['gift card'] },
+                    { id: 'u3g_b2_elab', keywords: ['unsure', 'favorite store'] },
+                    { id: 'u3g_conclude_point', keywords: ['handicraft', 'handmade'] },
+                    { id: 'u3g_conclude_elab', keywords: ['personal', 'unique', 'effort'] }
+                ]
+            }
+        };
+
+        // --- Main Functions ---
+
+        function getFullConversationTemplate(unitId) {
+            const topic = exerciseData[unitId].topic;
+            return `
+                <div class="space-y-3">
+                    <!-- Turn 1: A -->
+                    <div class="dialogue-row bg-green-50">
+                        <div class="speaker-icon bg-green-200 text-green-800">A</div>
+                        <div class="flex-grow">
+                            <p>Hi/Hello. Today we are going to discuss/talk about <strong>${topic}</strong>.</p>
+                            <p>In my opinion, I think <input type="text" id="${unitId}_a1_point" class="interactive-input" placeholder="State 1st point..."></p>
+                            <p>This is because <textarea id="${unitId}_a1_elab" class="interactive-textarea" placeholder="Elaborate 1st point..."></textarea></p>
+                            <p>For example, <textarea id="${unitId}_a1_eg" class="interactive-textarea" placeholder="Example for 1st point..."></textarea></p>
+                            <p>What say you?</p>
+                        </div>
+                        <div class="pea-hint text-green-600">Greet partner<br>Explain the topic<br>State 1st point<br>Elaborate 1st point<br>Example 1st point<br>Ask partner's opinion</div>
+                    </div>
+                    <!-- Turn 2: B -->
+                    <div class="dialogue-row bg-blue-50">
+                        <div class="speaker-icon bg-blue-200 text-blue-800">B</div>
+                        <div class="flex-grow">
+                            <p>Yes, I agree.</p>
+                            <p>As for me, I think <input type="text" id="${unitId}_b1_point" class="interactive-input" placeholder="State 2nd point..."></p>
+                            <p>As we know, <textarea id="${unitId}_b1_elab" class="interactive-textarea" placeholder="Elaborate 2nd point..."></textarea></p>
+                            <p>For instance, <textarea id="${unitId}_b1_eg" class="interactive-textarea" placeholder="Example for 2nd point..."></textarea></p>
+                            <p>What do you think?</p>
+                        </div>
+                        <div class="pea-hint text-blue-600">Answer agree/disagree<br>State 2nd point<br>Elaborate 2nd point<br>Example 2nd point<br>Ask partner's opinion</div>
+                    </div>
+                    <!-- Turn 3: A -->
+                    <div class="dialogue-row bg-green-50">
+                        <div class="speaker-icon bg-green-200 text-green-800">A</div>
+                        <div class="flex-grow">
+                            <p>Yes, I agree.</p>
+                            <p>Apart from that, <input type="text" id="${unitId}_a2_point" class="interactive-input" placeholder="State 3rd point..."></p>
+                            <p>This is because <textarea id="${unitId}_a2_elab" class="interactive-textarea" placeholder="Elaborate 3rd point..."></textarea></p>
+                            <p>What do you think?</p>
+                        </div>
+                        <div class="pea-hint text-green-600">Answer agree/disagree<br>State 3rd point<br>Elaborate 3rd point<br>Ask partner's opinion</div>
+                    </div>
+                    <!-- Turn 4: B -->
+                    <div class="dialogue-row bg-blue-50">
+                        <div class="speaker-icon bg-blue-200 text-blue-800">B</div>
+                        <div class="flex-grow">
+                            <p>Yes, I agree.</p>
+                            <p>In addition, I think <input type="text" id="${unitId}_b2_point" class="interactive-input" placeholder="State 4th point..."></p>
+                            <p>As we know, <textarea id="${unitId}_b2_elab" class="interactive-textarea" placeholder="Elaborate 4th point..."></textarea></p>
+                            <p>What do you think?</p>
+                        </div>
+                        <div class="pea-hint text-blue-600">Answer agree/disagree<br>State 4th point<br>Elaborate 4th point<br>Ask partner's opinion</div>
+                    </div>
+                    <!-- Conclusion: A -->
+                    <div class="dialogue-row bg-yellow-50 mt-4 border-t-2 border-yellow-200">
+                        <div class="speaker-icon bg-yellow-200 text-yellow-800">A</div>
+                        <div class="flex-grow">
+                            <p>Let us decide the best way for <strong>${topic}</strong>.</p>
+                            <p>I strongly believe <input type="text" id="${unitId}_conclude_point" class="interactive-input" placeholder="State best point..."></p>
+                            <p>This is because <textarea id="${unitId}_conclude_elab" class="interactive-textarea" placeholder="Elaborate best point..."></textarea></p>
+                            <p>What do you think?</p>
+                        </div>
+                        <div class="pea-hint text-yellow-600">Opening<br>State best point<br>Elaborate best point<br>Ask partner's opinion</div>
+                    </div>
+                    <!-- Conclusion: B -->
+                     <div class="dialogue-row bg-red-50">
+                        <div class="speaker-icon bg-red-200 text-red-800">B</div>
+                        <div class="flex-grow">
+                            <p>I agree with you. I think both of us have come to a conclusion. It had been an interesting discussion. Thank You.</p>
+                        </div>
+                        <div class="pea-hint text-red-600">Agreeing<br>Closing</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to build and inject the interactive exercise
+        function buildInteractiveExercise(containerId, unitId) {
+            const container = document.getElementById(containerId);
+            const data = exerciseData[unitId];
+
+            if (!container || !data) return;
+
+            const exerciseWrapper = document.createElement('div');
+            exerciseWrapper.className = 'bg-slate-50 border-2 border-slate-200 p-6 rounded-xl';
+            
+            const title = document.createElement('h3');
+            title.className = 'text-2xl font-bold text-slate-700 mb-6 font-poppins text-center';
+            title.textContent = 'Answer Template using PEA Technique';
+            exerciseWrapper.appendChild(title);
+
+            const contentDiv = document.createElement('div');
+            contentDiv.innerHTML = getFullConversationTemplate(unitId);
+            exerciseWrapper.appendChild(contentDiv);
+
+            const controlsDiv = document.createElement('div');
+            controlsDiv.className = 'mt-6 flex items-center justify-center gap-4';
+            
+            const checkBtn = document.createElement('button');
+            checkBtn.textContent = 'Semak Jawapan';
+            checkBtn.className = 'bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600 font-semibold shadow';
+            checkBtn.onclick = () => checkAnswers(unitId);
+            
+            const resetBtn = document.createElement('button');
+            resetBtn.textContent = 'Cuba Lagi';
+            resetBtn.className = 'bg-gray-500 text-white px-6 py-2 rounded-md hover:bg-gray-600 font-semibold shadow';
+            resetBtn.onclick = () => resetExercise(unitId);
+
+            controlsDiv.appendChild(checkBtn);
+            controlsDiv.appendChild(resetBtn);
+            exerciseWrapper.appendChild(controlsDiv);
+
+            const resultDiv = document.createElement('div');
+            resultDiv.id = `result-${unitId}`;
+            resultDiv.className = 'text-center mt-4 font-semibold text-lg';
+            exerciseWrapper.appendChild(resultDiv);
+            
+            container.innerHTML = '';
+            container.appendChild(exerciseWrapper);
+        }
+
+        // Function to check the answers based on keywords
+        function checkAnswers(unitId) {
+            const data = exerciseData[unitId];
+            if (!data) return;
+
+            let correctCount = 0;
+            data.blanks.forEach(blank => {
+                const inputElement = document.getElementById(`${unitId}_${blank.id}`);
+                if (inputElement) {
+                    const userValue = inputElement.value.toLowerCase();
+                    inputElement.classList.remove('correct', 'incorrect');
+                    
+                    // Check if at least one keyword is present in the user's answer
+                    const isCorrect = blank.keywords.some(keyword => userValue.includes(keyword.toLowerCase()));
+                    
+                    if (isCorrect) {
+                        inputElement.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        inputElement.classList.add('incorrect');
+                    }
+                }
+            });
+
+            const resultDiv = document.getElementById(`result-${unitId}`);
+            if (resultDiv) {
+                if (correctCount === data.blanks.length) {
+                    resultDiv.textContent = `Syabas! Semua jawapan mengandungi kata kunci yang betul! (${correctCount}/${data.blanks.length})`;
+                    resultDiv.className = 'text-center mt-4 font-semibold text-lg text-green-700';
+                } else {
+                    resultDiv.textContent = `Anda mempunyai ${correctCount} daripada ${data.blanks.length} jawapan dengan kata kunci yang betul. Cuba lagi!`;
+                    resultDiv.className = 'text-center mt-4 font-semibold text-lg text-red-700';
+                }
+            }
+        }
+        
+        // Function to reset an exercise
+        function resetExercise(unitId) {
+            const data = exerciseData[unitId];
+            if (!data) return;
+            
+            data.blanks.forEach(blank => {
+                const inputElement = document.getElementById(`${unitId}_${blank.id}`);
+                if (inputElement) {
+                    inputElement.value = '';
+                    inputElement.classList.remove('correct', 'incorrect');
+                }
+            });
+            
+            const resultDiv = document.getElementById(`result-${unitId}`);
+            if (resultDiv) {
+                resultDiv.textContent = '';
+            }
+        }
+
+        // --- Initial Setup ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Build interactive exercises
+            buildInteractiveExercise('interactive-exercise-unit1-safety', 'unit1-safety');
+            buildInteractiveExercise('interactive-exercise-unit2-safety', 'unit2-safety');
+            buildInteractiveExercise('interactive-exercise-unit3-gifts', 'unit3-gifts');
+            
+            // Main Tab functionality
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetContentId = 'content-' + button.id.split('-')[1];
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    button.classList.add('active');
+                    const targetElement = document.getElementById(targetContentId);
+                    if (targetElement) {
+                        targetElement.classList.add('active');
+                    }
+                });
+            });
+
+            // Sub Navigation functionality
+            const subNavButtons = document.querySelectorAll('.sub-nav-btn');
+            const subContents = document.querySelectorAll('.sub-content');
+            subNavButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetSubContentId = button.dataset.target;
+                    const parentContainer = button.closest('.tab-content');
+                    parentContainer.querySelectorAll('.sub-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    parentContainer.querySelectorAll('.sub-content').forEach(content => content.classList.remove('active'));
+                    button.classList.add('active');
+                    const targetElement = document.getElementById(targetSubContentId);
+                    if(targetElement) {
+                       targetElement.classList.add('active');
+                    }
+                });
+            });
+
+            // Function to add new word to a list
+            function addWord(wordInputId, meaningInputId, containerId) {
+                const wordInput = document.getElementById(wordInputId);
+                const meaningInput = document.getElementById(meaningInputId);
+                const container = document.getElementById(containerId);
+                const word = wordInput.value.trim();
+                const meaning = meaningInput.value.trim();
+                if (word) {
+                    const newWordDiv = document.createElement('div');
+                    newWordDiv.className = 'bg-green-50 p-3 rounded-lg shadow-sm flex items-center justify-between';
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'font-semibold text-green-800';
+                    wordSpan.textContent = word;
+                    const meaningSpan = document.createElement('span');
+                    meaningSpan.className = 'text-gray-600';
+                    meaningSpan.textContent = meaning;
+                    newWordDiv.appendChild(wordSpan);
+                    newWordDiv.appendChild(meaningSpan);
+                    container.appendChild(newWordDiv);
+                    wordInput.value = '';
+                    meaningInput.value = '';
+                }
+            }
+
+            // Event listeners for all Word Stock sections
+            document.getElementById('add-word-btn-comm').addEventListener('click', () => addWord('new-word-comm', 'new-meaning-comm', 'word-stock-container-comm'));
+            document.getElementById('add-word-btn-safety').addEventListener('click', () => addWord('new-word-safety', 'new-meaning-safety', 'word-stock-container-safety'));
+            document.getElementById('add-word-btn-unit2-career').addEventListener('click', () => addWord('new-word-unit2-career', 'new-meaning-unit2-career', 'word-stock-container-unit2-career'));
+            document.getElementById('add-word-btn-unit2-safety').addEventListener('click', () => addWord('new-word-unit2-safety', 'new-meaning-unit2-safety', 'word-stock-container-unit2-safety'));
+            document.getElementById('add-word-btn-unit3-extreme').addEventListener('click', () => addWord('new-word-unit3-extreme', 'new-meaning-unit3-extreme', 'word-stock-container-unit3-extreme'));
+            document.getElementById('add-word-btn-unit3-gifts').addEventListener('click', () => addWord('new-word-unit3-gifts', 'new-meaning-unit3-gifts', 'word-stock-container-unit3-gifts'));
+        });
+    </script>
+
+</body>
+</html>
